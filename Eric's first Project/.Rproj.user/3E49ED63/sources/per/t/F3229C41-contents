@@ -1,0 +1,84 @@
+install.packages("dplyr")
+library(dplyr)
+
+PVH_File_Conversion <- function(DateToday )  {
+        FileName <- paste("C:/R/PVH/",DateToday,".csv", sep = "")
+        PVH_File <- as.data.frame(read.csv(FileName, colClasses = "character"))
+        
+        names(PVH_File)[1] <- "STORE"
+        names(PVH_File)[2] <- "CARTON"
+        names(PVH_File)[3] <- "TRAILER"
+        names(PVH_File)[4] <- "WEIGHT"
+        names(PVH_File)[5] <- "STORE.BOL"
+        
+        PVH_File$WEIGHT <- as.numeric(PVH_File$WEIGHT) 
+        
+        # PVH_File$CARTON <- as.character(PVH_File$CARTON)
+        # PVH_File$CARTON <- paste("00",PVH_File$CARTON, sep = "")
+        # PVH_File$STORE.BOL <- as.character(PVH_File$STORE.BOL)
+        # install.packages("xlsx")
+        # library(xlsx)
+        
+        # FileName <- paste("C:/R/PVH/",DateToday,".xlsx", sep = "")  
+        
+        # PVH_File <- data.frame(Store = character(),
+        #                        Carton = character(),
+        #                        Appointment = integer(),
+        #                        Weight = double(),
+        #                        Store_BOL = character()
+        #                        )
+        # PVH_File <- as.data.frame(read.xlsx(FileName, sheetIndex = 1))
+        PVH_File$WEIGHT <- round(PVH_File$WEIGHT * 100, digits = 0)
+        
+        
+        PVH_File$STORE <- gsub("A", "55", PVH_File$STORE)
+        PVH_File$STORE <- gsub("T", "65", PVH_File$STORE)
+        # PVHSTORES <- unique(PVH_File$STORE.NBR)
+        
+        PVH_File$T <- "C"
+        PVH_File$DATE <- DateToday
+        PVH_File$TRAILER <- substr(PVH_File$TRAILER, 2, 6)
+        PVH_TRAILERS <- unique(PVH_File$TRAILER)
+        PVH_File$BLANK <- ""
+        
+        PVH_File2 <- PVH_File[,c(6,2,8,1,4,5,7,3)]
+        BlankCols <- c("TRLR","Seal")
+        PVH_File2[,BlankCols] <- ""
+        
+        for(i in 1:length(PVH_TRAILERS)) {
+           df  <-    filter(PVH_File2,TRAILER == PVH_TRAILERS[i])
+           names(df)[1] <- "T"
+           names(df)[2] <- "1.0"
+           names(df)[3] <- "PVH"
+           names(df)[4] <- PVH_TRAILERS[i]
+           names(df)[5] <- PVH_TRAILERS[i]
+           names(df)[6] <- DateToday
+           names(df)[7] <- "1400"
+           names(df)[8] <- "CELA"
+           names(df)[9] <- PVH_TRAILERS[i]
+           names(df)[10] <- "99999"
+           
+           df$CELA <- ""
+           # temprow <- matrix(c(rep.int("",length(df))),nrow=1,ncol=length(df))
+           # newrow <- data.frame(temprow)
+           # colnames(newrow) <- colnames(df)
+           CRTNCOUNT <- c("Z", nrow(df), rep.int("",8))
+           # CRTNCOUNT <- c("Z", nrow(df),,,,,,,,)
+           
+           df <- rbind(df,CRTNCOUNT)
+           
+           write.table(df,paste("C:/R/PVH/PVH", PVH_TRAILERS[i],DateToday,".txt", sep = ""),sep = "|", quote = FALSE, row.names = FALSE)
+           
+           assign(paste("PVH", PVH_TRAILERS[i],DateToday, sep = ""), df, envir = .GlobalEnv)
+           
+           
+        }
+        
+        
+  
+  
+  
+  
+  
+  
+}
